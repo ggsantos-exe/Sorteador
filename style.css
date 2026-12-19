@@ -1,0 +1,66 @@
+* { box-sizing:border-box }
+:root { font:16px 'DM Sans Variable',sans-serif; color:#173e35; background:#faf6ec; --pine:#105344; --red:#ba3b31 }
+body { margin:0; background:radial-gradient(#ccb99955 .8px,transparent 1px) center / 21px 21px }
+#root { display:grid; min-height:100svh; place-items:center; padding:40px 20px }
+main { width:min(960px,100%); display:grid; grid-template-columns:47% 53%; background:#fffefa; border:1px solid #e3dece; border-radius:30px; overflow:hidden; box-shadow:0 20px 60px #52452014,0 4px 12px #52452006 }
+.cover { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:#dfecdc; padding:55px 0 30px }
+.cover:before { content:""; position:absolute; inset:15px; border:1.5px dashed #91ad98; border-radius:19px; pointer-events:none }
+.edition { text-transform:uppercase; font-size:.77rem; font-weight:800; letter-spacing:.23em; display:flex; align-items:center; justify-content:center; gap:12px; color:var(--pine) }
+.edition:before,.edition:after { content:"✦"; color:#bd7626; font-size:18px }
+h1,h2,h3 { font:600 2.25rem/1.12 Fraunces,serif; margin:0; letter-spacing:-.04em; overflow-wrap:anywhere }
+h1 { margin-top:14px; font-size:clamp(64px,7vw,84px); line-height:.94; color:#104e40 }
+em { display:block; color:var(--red) }
+.cover img { width:94%; max-width:420px; margin-top:6px }
+.panel { align-self:center; padding:54px clamp(34px,5vw,72px); min-width:0; overflow-wrap:anywhere }
+.mail { color:var(--red); margin-bottom:14px; transform:rotate(-8deg) }
+p { margin:9px 0 0; color:#617069; line-height:1.55 }
+form { margin-top:32px }
+label,button,summary { font-weight:650; font-size:.94rem }
+label,button,h3,header { display:flex; align-items:center; gap:9px }
+input,textarea,button { font-family:inherit; color:inherit }
+input,textarea { font-size:1rem; outline:none; background:transparent; width:100%; min-width:0 }
+input { border:0; padding:15px 12px }
+::placeholder { color:#858e89 }
+.field,textarea { background:white; border:1px solid #d4dad3; border-radius:12px; margin:8px 0 22px }
+.field { display:flex; align-items:center; padding-left:16px; color:#76837c }
+.field:focus-within,textarea:focus { border-color:var(--pine); box-shadow:0 0 0 3px #10534418 }
+.field input { color:#183d34 }
+svg { flex-shrink:0 }
+button svg,.field svg,label svg { width:20px; height:20px; stroke-width:1.75 }
+button { border:0; background:none; cursor:pointer; padding:0; justify-content:center }
+button:disabled { cursor:default; opacity:.66 }
+.eye { padding:14px }
+.eye:hover,summary:hover { color:var(--red) }
+.primary,.save { width:100%; background:var(--pine); font-size:1rem; color:white; border-radius:12px; padding:16px; margin-top:28px; transition:background .2s }
+.primary:hover:enabled { background:#093f33 }
+a.primary { display:flex; align-items:center; justify-content:center; gap:10px; text-decoration:none; font-weight:650 }
+a.primary:hover { background:#093f33 }
+details { margin-top:24px; text-align:center }
+summary { cursor:pointer; display:inline-block; color:#52695e; font-size:.88rem; text-decoration:underline; text-underline-offset:4px; text-decoration-color:#b2bfb5 }
+details p,.error,form p,.result p { font-size:.9rem }
+.error { color:#ad2923; text-align:center; margin-top:16px }
+header { justify-content:space-between }
+header button { flex-shrink:0 }
+.result { padding:22px; margin-top:24px; background:#f9eee5; border-radius:16px }
+h3 { font-size:1.4rem }
+.result svg:not(button svg),label svg,small { color:var(--red) }
+.result p { white-space:pre-wrap }
+.result button,.save { margin-top:16px; padding:13px }
+textarea { resize:vertical; padding:12px; margin:12px 0 0; line-height:1.5 }
+.save { background:transparent; border:1px solid var(--pine); color:var(--pine) }
+.save:hover:enabled { background:#edf5ed }
+@media(max-width:740px) {
+  #root { padding:16px }
+  main { max-width:480px; display:block; border-radius:22px }
+  .cover { flex-direction:row; padding:32px 15px; gap:2% }
+  .cover:before { inset:9px; border-radius:14px }
+  .cover img { width:45%; margin:0 }
+  h1 { font-size:clamp(36px,11vw,58px); margin-top:6px }
+  .edition { font-size:.58rem; gap:5px }
+  .edition:before,.edition:after { font-size:12px }
+  .panel { padding:32px clamp(20px,7vw,38px) }
+  .mail { display:none }
+  h2 { font-size:1.9rem }
+  form { margin-top:24px }
+  p { font-size:.94rem }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "amigo-secreto",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node dev.js",
+    "build": "vite build",
+    "start": "node server.js",
+    "familia": "node familia.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.577.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "@fontsource/fraunces": "^5.2.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

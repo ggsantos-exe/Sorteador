@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 310" fill="none">
+ <defs>
+  <path id="star" d="M0-18Q2-2 13 0Q2 2 0 18Q-2 2-13 0Q-2-2 0-18" fill="#e5a333"/>
+  <g id="leaf">
+   <path d="M0 0Q-37-49-16-108Q17-65 0 0" fill="#39755c"/>
+   <path d="M1 2Q-13-38-14-82" stroke="#174f43" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="branch">
+   <use href="#leaf" transform="rotate(-48) scale(.85)"/>
+   <use href="#leaf" transform="rotate(-19) scale(1.05)"/>
+   <use href="#leaf" transform="rotate(8) scale(.83)"/>
+   <path d="M-5 0Q-48-35-87-16Q-44 7-5 0" fill="#165448"/>
+   <circle cx="-47" cy="-37" r="10" fill="#c83c31"/>
+   <circle cx="-34" cy="-47" r="9" fill="#f05b42"/>
+   <circle cx="-29" cy="-30" r="11" fill="#db4030"/>
+   <path d="M-51-39l2-2m15 8 3-2m-6-14 2-2" stroke="#ffad86" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <pattern id="dots" width="37" height="34" patternUnits="userSpaceOnUse">
+   <circle cx="8" cy="8" r="3.4" fill="#ffad81"/>
+   <circle cx="26" cy="25" r="3.4" fill="#ffad81"/>
+  </pattern>
+  <filter id="paper">
+    <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <clipPath id="box"><rect x="-86" y="-30" width="172" height="118" rx="8"/><rect x="-95" y="-60" width="190" height="39" rx="6"/></clipPath>
+ </defs>
+ <ellipse cx="210" cy="270" rx="144" ry="15" fill="#b5cfb6"/>
+ <use href="#branch" transform="translate(133 256) rotate(-10)"/>
+ <use href="#branch" transform="translate(286 248) scale(-1 1) rotate(-11)"/>
+ <use href="#star" transform="translate(73 105) scale(1.2)"/>
+ <use href="#star" transform="translate(337 54)"/>
+ <use href="#star" transform="translate(365 132) scale(.7)"/>
+ <use href="#star" transform="translate(105 37) scale(.65)"/>
+ <use href="#star" transform="translate(354 269) scale(.62)"/>
+ <use href="#star" transform="translate(42 212) scale(.55)"/>
+ <path d="M144 45l-14-13m37 1-5-18m33 13 3-12M307 96l16-8" stroke="#437d67" stroke-width="4" stroke-linecap="round"/>
+ <path d="M53 64l7-10m277 119 9-14M88 148l9 7m200-122 9-10" stroke="#df5540" stroke-width="6"/>
+ <g fill="#60917a"><circle cx="55" cy="138" r="4"/><circle cx="374" cy="84" r="4"/><circle cx="94" cy="78" r="3"/><circle cx="326" cy="125" r="3"/></g>
+ <g transform="translate(211 177) rotate(-7)">
+  <rect x="-86" y="-30" width="172" height="118" rx="8" fill="#d74031"/>
+  <path fill="url(#dots)" d="M-85-20H85V86H-85z"/>
+  <path fill="#9b2925" opacity=".65" d="M-86-26H86V-9L-86-15Z"/>
+  <rect x="-18" y="-23" width="36" height="111" fill="#ffbd43"/>
+  <path d="M-13-14V86" stroke="#ffdc72" stroke-width="4"/>
+  <rect x="-95" y="-60" width="190" height="39" rx="6" fill="#f35940"/>
+  <path d="M-87-55H80" stroke="#ff8962" stroke-linecap="round" stroke-width="3"/>
+  <path fill="#ffcc55" d="M-22-60H21V-21H-22z"/>
+  <path fill="#b77221" d="M-18-21H18V-12L-18-13Z"/>
+  <path d="M-2-68Q-29-46-72-39L-57-29L-60-13Q-16-26 3-60M3-64Q27-23 64-13L61-30L78-39Q35-46 6-73" fill="#f6a828"/>
+  <path d="M0-65C-14-124-78-146-79-100C-81-63-36-57 0-65M0-64C14-131 85-152 79-103C76-68 35-56 0-64" fill="#ffc94c"/>
+  <path d="M-4-66C-39-107-75-102-70-87C-65-68-28-66-4-66M6-66C39-112 78-111 69-92C58-70 28-65 6-66" fill="#cc7420"/>
+  <path d="M-67-110Q-53-124-29-104M24-103Q47-129 65-119" stroke="#ffe18a" stroke-width="5" stroke-linecap="round"/>
+  <rect x="-16" y="-87" width="33" height="30" rx="11" fill="#ffb02e"/>
+  <path d="M-10-69Q-13-83 0-82" stroke="#ffdc74" stroke-width="5" stroke-linecap="round"/>
+  <g clip-path="url(#box)" opacity=".14" style="mix-blend-mode:multiply"><rect x="-96" y="-60" width="192" height="150" filter="url(#paper)"/></g>
+ </g>
+</svg>

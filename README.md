@@ -1,0 +1,64 @@
+# Amigo Secreto em família
+
+A interface usa React e Vite. O servidor usa Node.js 24 e SQLite. O [GitHub Pages](https://ggsantos-exe.github.io/Sorteador/) exibe a entrada da brincadeira. A página de login fica no aplicativo separado. Quem administra o servidor tem acesso ao banco e aos resultados. Na interface, cada participante só consegue consultar o próprio sorteio.
+
+## Testar no computador
+
+Instale Node.js 24 e pnpm 11. Na pasta do projeto, execute
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev --demo
+```
+
+Abra http://127.0.0.1:5190/ e use Ana, Bia, Carlos ou Davi com a senha `familia`. A demonstração fica na memória e perde os dados ao encerrar. Use Ctrl+C no terminal para encerrar. Se a demonstração foi aberta em segundo plano no Windows, encerre o processo correspondente antes de usar a mesma porta.
+
+Para testar com dados persistentes, use `pnpm dev` sem a opção de demonstração e abra http://127.0.0.1:5191/. Execute os comandos de cadastro em outro terminal na mesma pasta. O arquivo padrão é `data/familia.sqlite`. Não exponha o servidor de desenvolvimento à internet.
+
+## Organizar a brincadeira
+
+No terminal **do servidor que hospeda a API**, usando o mesmo DB_PATH do serviço, execute um comando por pessoa. Substitua os nomes de exemplo.
+
+```sh
+node familia.js adicionar "Ana Silva"
+node familia.js adicionar "João"
+node familia.js adicionar "Bia"
+node familia.js listar
+```
+
+Cada inclusão exibe uma senha aleatória uma única vez. Entregue o nome e a senha individualmente. Use nomes distintos, incluindo sobrenomes se necessário. Maiúsculas não importam. Os participantes já podem entrar e salvar desejos.
+
+- Para remover alguém antes do sorteio, use `node familia.js remover "Ana Silva"`. Isso apaga a lista dessa pessoa.
+- Para gerar uma nova senha, use `node familia.js senha "João"`. Isso encerra as sessões anteriores e preserva o sorteio.
+- Confira a lista completa. Com pelo menos três nomes, execute **uma única vez** `node familia.js sortear`. Esse comando fecha o cadastro e salva uma roda aleatória sem repetições, sem tirar a si mesmo e sem pares recíprocos.
+- Cada pessoa toca em **Revelar amigo secreto** para descobrir quem tirou. Para atualizar os desejos recebidos, oculte e revele novamente. As sugestões podem ser editadas a qualquer momento. Em aparelhos compartilhados, use **Sair**.
+- Para uma nova edição, configure outro arquivo DB_PATH e reinicie o serviço. Guarde cópias privadas do banco e nunca inclua dados ou senhas no Git.
+
+## Publicar
+
+1. Hospede a API em um servidor com HTTPS, disco persistente e acesso ao terminal. Use apenas uma instância. O servidor usa somente módulos internos do Node. Inicie com `node server.js` ou use o Dockerfile incluído. Configure as variáveis abaixo.
+
+| Variável da API | Exemplo | Uso |
+| --- | --- | --- |
+| SITE_ORIGIN | https://app.exemplo.com | Origem do aplicativo que recebe a senha |
+| DB_PATH | /data/familia.sqlite | Arquivo no volume persistente com permissão de escrita |
+| PORT | 3000 | Porta interna da API |
+
+Exemplo para um servidor com Docker e um proxy HTTPS apontando para 127.0.0.1 na porta 3000
+
+```sh
+docker build -t amigo-api .
+docker run -d --restart unless-stopped --name amigo-api -p 127.0.0.1:3000:3000 -v amigo-dados:/data -e SITE_ORIGIN=https://app.exemplo.com amigo-api
+docker exec -it amigo-api node familia.js listar
+```
+
+Para os demais comandos de administração no Docker, use o mesmo prefixo `docker exec -it amigo-api`. Confira se `https://seu-dominio-da-api/health` retorna `{"ok":true}`.
+
+2. Compile a interface com `pnpm build`, usando `VITE_API_URL` com a origem HTTPS da API, e hospede `dist/` em SITE_ORIGIN. Se a API e o aplicativo compartilham a mesma origem, mantenha VITE_API_URL vazia.
+3. No GitHub, em **Settings → Pages → Source**, selecione **GitHub Actions**. Em **Settings → Secrets and variables → Actions → Variables**, crie a variável de repositório `VITE_APP_URL` com a origem pública do aplicativo, como `https://app.exemplo.com`, sem barra final. Sem essa variável, o Pages exibe um aviso de preparação. Nunca coloque segredos nela.
+4. Envie o projeto para a branch `main`. O fluxo em `.github/workflows/pages.yml` executa os testes, compila a entrada e publica no Pages. Se mudar a variável depois, rode o fluxo de novo em **Actions**.
+5. Cadastre a família usando o terminal do servidor. O banco local de desenvolvimento não é enviado junto com o site.
+
+## Conferências locais
+
+Execute `pnpm test` para testar o sorteio e os controles de acesso. Para compilar apenas a entrada do Pages, defina VITE_PAGES=true antes de executar `pnpm build`.

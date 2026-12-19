@@ -64,3 +64,48 @@ textarea { resize:vertical; padding:12px; margin:12px 0 0; line-height:1.5 }
   form { margin-top:24px }
   p { font-size:.94rem }
 }
+
+.back { color:var(--pine); margin:20px auto 0; font-size:.88rem; padding:6px }
+.back svg { width:16px }
+.profiles { display:flex; flex-wrap:wrap; gap:6px; margin:18px 0 0; background:#edf3eb; border-radius:15px; padding:5px }
+.profiles button { flex:1; min-width:0; padding:11px 8px; border-radius:11px; font-size:.93rem }
+.profiles button[aria-pressed=true],.add { color:white; background:var(--pine) }
+main.auth,main.admin { display:block; overflow-wrap:anywhere }
+.auth { width:min(100%,450px); padding:clamp(26px,5vw,44px) }
+.auth h2 { margin-top:16px; font-size:1.9rem }
+.admin { width:min(100%,1024px) }
+.top { padding:26px 36px; background:#dfecdc; border-bottom:1px solid #cdddc9 }
+.eyebrow { color:var(--pine); letter-spacing:.14em; font-size:.76rem; text-transform:uppercase; display:flex; gap:8px; align-items:center; font-weight:800; margin-bottom:7px }
+.eyebrow svg { color:var(--red) }
+.columns { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:36px; padding:30px 36px }
+.add { padding:11px 14px; border-radius:11px }
+.list header { margin-bottom:12px; flex-wrap:wrap }
+.person { display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid #e7eae4 }
+.initial { font:600 18px Fraunces,serif; color:var(--pine); background:#e6efe3; display:grid; place-items:center; border-radius:50%; width:38px; height:38px; flex-shrink:0 }
+.person div { margin-right:auto; min-width:0 }
+.person small { display:block; color:#54685e; margin-top:3px }
+.person button { padding:9px; font-size:.83rem; flex-shrink:0; color:var(--pine); background:#f0f5ee; border-radius:9px }
+.person button.remove { color:var(--red); background:#fff3ec }
+.person button:hover,.add:hover { filter:brightness(.94) }
+.admin .result { margin-top:0 }
+.rules { padding:24px 12px }
+.rules p { font-size:.92rem }
+dialog { width:min(420px,92vw); border:none; color:inherit; background:#fffefa; border-radius:22px; padding:32px 26px; overflow-wrap:anywhere }
+dialog::backdrop { background:#14372eb0 }
+dialog h3 { margin:0 26px 16px 0 }
+dialog h2 { font-size:1.65rem }
+.dismiss { position:absolute; top:18px; right:18px; padding:6px }
+select { display:block; width:100%; padding:13px; border:1px solid #d4dad3; background:white; font:inherit; color:inherit; border-radius:12px; margin-top:8px }
+output { display:block; text-align:center; padding:16px; margin-top:20px; letter-spacing:.15em; font-weight:750; font-size:2rem; background:#dfecdc; border-radius:10px; user-select:all }
+.admin>.error { margin:0 20px 22px }
+@media(max-width:800px) {
+  .top,.columns { padding:22px 18px }
+  .columns { display:flex; flex-direction:column; gap:18px }
+  .person { gap:7px }
+  .person button { font-size:.76rem; padding:9px 6px; gap:4px }
+  .person button svg { width:16px }
+  .initial { width:30px; height:30px; font-size:16px }
+  .list h3 { font-size:1.15rem }
+  .add { font-size:.84rem; padding:10px }
+  .top h2 { font-size:1.65rem }
+}

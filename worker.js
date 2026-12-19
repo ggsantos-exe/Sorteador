@@ -1,8 +1,8 @@
 import { DurableObject } from 'cloudflare:workers'
-import { pbkdf2Sync, timingSafeEqual, createHash } from 'node:crypto'
+import { pbkdf2Sync } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { handlerFor } from './api.js'
-import { schema, register, remove, draw } from './sorteio.js'
+import { schema } from './sorteio.js'
 
 // Adapta o SQLite do Durable Object à interface usada pelo servidor Node.
 function database(storage) {
@@ -21,41 +21,19 @@ function database(storage) {
   }
 }
 
-const digest = value => createHash('sha256').update(value).digest()
 const json = (body,status=200) => Response.json(body, {status, headers:{'Cache-Control':'no-store'}})
 
 export class Familia extends DurableObject {
   constructor(ctx, env) {
     super(ctx,env)
     this.db = database(ctx.storage)
-    this.handler = handlerFor(this.db, null, this.db.derive)
-  }
-
-  async admin(request) {
-    const secret = this.env.ADMIN_KEY
-    if (!secret || !timingSafeEqual(digest(request.headers.get('Authorization') || ''), digest('Bearer '+secret)))
-      return json({error:'Acesso negado.'},403)
-    try {
-      const {action,name=''} = await request.json()
-      switch (action) {
-        case 'listar': return json(this.db.prepare('SELECT name AS nome, friend IS NOT NULL AS sorteado FROM people ORDER BY name').all())
-        case 'adicionar':
-        case 'senha': return json({nome:name,senha:register(this.db,name,action==='senha')})
-        case 'remover': remove(this.db,name); break
-        case 'sortear': draw(this.db); break
-        default: return json({error:'Comando inválido.'},400)
-      }
-      return json({ok:true})
-    } catch (error) {
-      return json({error:error.message},400)
-    }
+    this.handler = handlerFor(this.db, null, this.db.derive, env.ADMIN_KEY)
   }
 
   async fetch(request) {
     const url = new URL(request.url)
     const origin = request.headers.get('Origin')
     if (origin && origin !== url.origin) return json({error:'Origem inválida.'},403)
-    if (url.pathname === '/api/admin' && request.method === 'POST') return this.admin(request)
 
     const req = request.body ? Readable.fromWeb(request.body) : Readable.from([])
     req.headers = Object.fromEntries(request.headers)

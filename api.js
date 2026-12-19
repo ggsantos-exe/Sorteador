@@ -1,12 +1,50 @@
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto'
+import { Buffer } from 'node:buffer'
 import { promisify } from 'node:util'
-import { normalize } from './sorteio.js'
+import { normalize, roster, register, remove, draw } from './sorteio.js'
 
 const defaultDerive = promisify(scrypt)
 const digest = token => createHash('sha256').update(token).digest('hex')
 const profile = ({name, wishes, friend}) => ({name, wishes, ready: friend != null})
 
-export function handlerFor(db, origin, derive = defaultDerive) {
+function admin(db, body, key, secret, send) {
+  const master = secret && timingSafeEqual(Buffer.from(key), Buffer.from(digest(secret)))
+  const now = Date.now()
+  const {action, name='', guardian=null} = body || {}
+  if (!master && !db.prepare('SELECT 1 FROM admin_sessions WHERE digest=? AND expires>?').get(key,now))
+    return send(403,{error:'Chave inválida ou sessão administrativa expirada.'})
+  try {
+    switch (action) {
+      case 'entrar': {
+        if (!master) return send(403,{error:'Informe a chave administrativa.'})
+        const token = randomBytes(32).toString('hex')
+        db.prepare('DELETE FROM admin_sessions WHERE expires<=?').run(now)
+        db.prepare('INSERT INTO admin_sessions VALUES(?,?)').run(digest(token),now+30*60000)
+        return send(200,{token,people:roster(db)})
+      }
+      case 'sair':
+        db.prepare('DELETE FROM admin_sessions WHERE digest=?').run(key)
+        break
+      case 'listar': return send(200,roster(db))
+      case 'adicionar':
+      case 'senha': {
+        if (typeof name!=='string' || (guardian!==null && !Number.isSafeInteger(guardian)))
+          return send(400,{error:'Confira o nome e o responsável.'})
+        const senha = register(db,name,action==='senha',undefined,guardian)
+        return send(200,{nome:name.trim(),senha})
+      }
+      case 'remover': remove(db,name); break
+      case 'sortear':
+        if (!master && !Array.isArray(body.people)) return send(400,{error:'Confirme a lista antes de sortear.'})
+        draw(db,body.people)
+        break
+      default: return send(400,{error:'Comando inválido.'})
+    }
+    return send(200,{ok:true})
+  } catch (error) { return send(400,{error:error.message}) }
+}
+
+export function handlerFor(db, origin, derive = defaultDerive, secret = process.env.ADMIN_KEY) {
   const attempts = new Map()
   let active = 0
   return async (req, res) => {
@@ -20,7 +58,7 @@ export function handlerFor(db, origin, derive = defaultDerive) {
       if (origin) res.setHeader('Access-Control-Allow-Origin', origin)
       if (req.method === 'OPTIONS') {
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT')
-        res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+        res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Profile')
         return send(204)
       }
       const route = req.method + ' ' + req.url
@@ -35,6 +73,12 @@ export function handlerFor(db, origin, derive = defaultDerive) {
       let body
       try { body = JSON.parse(raw || '{}') } catch { return bad() }
       const now = Date.now()
+      const key = digest(req.headers.authorization?.replace(/^Bearer /,'') || '')
+      if (route === 'POST /api/admin') return admin(db,body,key,secret,send)
+      const profiles = person => {
+        const children = db.prepare('SELECT id,name FROM people JOIN managed ON child=id WHERE guardian=? ORDER BY name').all(person.id)
+        return children.length ? {children} : {}
+      }
       if (route === 'POST /api/login') {
         const {name, password} = body ?? {}
         if (typeof name !== 'string' || typeof password !== 'string' || name.length > 60 || password.length > 128) return bad()
@@ -45,7 +89,15 @@ export function handlerFor(db, origin, derive = defaultDerive) {
           return send(429, {error:'Muitas tentativas. Aguarde um minuto.'})
         rate.count++
         attempts.set(login, rate)
-        const person = db.prepare('SELECT * FROM people WHERE login=?').get(login)
+        const person = db.prepare('SELECT * FROM people WHERE login=? AND id NOT IN (SELECT child FROM managed)').get(login)
+        if (person) {
+          const lock = db.prepare('SELECT * FROM failures WHERE person=?').get(person.id)
+          if (lock && lock.until_ms > now && lock.attempts >= 6)
+            return send(429,{error:'Muitas tentativas. Aguarde até 15 minutos ou peça uma nova senha.'})
+          if (!lock || lock.until_ms <= now)
+            db.prepare('INSERT OR REPLACE INTO failures VALUES(?,1,?)').run(person.id,now+900000)
+          else db.prepare('UPDATE failures SET attempts=attempts+1 WHERE person=?').run(person.id)
+        }
         let hash
         active++
         try { hash = await derive(password, person?.salt ?? '0'.repeat(32), 64) }
@@ -53,21 +105,26 @@ export function handlerFor(db, origin, derive = defaultDerive) {
         if (!person || !timingSafeEqual(hash, person.hash))
           return send(401, {error:'Nome ou senha incorretos.'})
         attempts.delete(login)
+        db.prepare('DELETE FROM failures WHERE person=?').run(person.id)
         const token = randomBytes(32).toString('hex')
         db.prepare('DELETE FROM sessions WHERE expires<=?').run(now)
         const result = db.prepare('INSERT INTO sessions SELECT ?, id, ? FROM people WHERE id=? AND salt=?')
           .run(digest(token), now+12*3600000, person.id, person.salt)
         if (!result.changes) return bad()
-        return send(200, {token, ...profile(person)})
+        return send(200, {token, ...profile(person), ...profiles(person)})
       }
-      const key = digest(req.headers.authorization?.replace(/^Bearer /,'') || '')
-      const user = db.prepare('SELECT p.* FROM people p JOIN sessions s ON s.person=p.id WHERE digest=? AND expires>?').get(key, now)
-      if (!user) return send(401, {error:'Entre novamente para continuar.'})
+      const owner = db.prepare('SELECT p.* FROM people p JOIN sessions s ON s.person=p.id WHERE digest=? AND expires>?').get(key, now)
+      if (!owner) return send(401, {error:'Entre novamente para continuar.'})
       if (route === 'POST /api/logout') {
         db.prepare('DELETE FROM sessions WHERE digest=?').run(key)
         return send(200, {})
       }
-      if (route === 'GET /api/me') return send(200, profile(user))
+      const selected = req.headers['x-profile']
+      const user = selected === undefined ? owner : db.prepare(
+        'SELECT p.* FROM people p JOIN managed ON p.id=child WHERE guardian=? AND child=?'
+      ).get(owner.id,selected)
+      if (!user) return send(403,{error:'Você não pode acessar este perfil.'})
+      if (route === 'GET /api/me') return send(200, {...profile(user),...profiles(user)})
       if (route === 'PUT /api/wishes') {
         if (typeof body?.wishes !== 'string' || body.wishes.length > 1000) return bad()
         const wishes = body.wishes.trim()

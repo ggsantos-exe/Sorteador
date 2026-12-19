@@ -19,6 +19,17 @@ Para testar com dados persistentes, use `pnpm dev` sem a opção de demonstraç�
 
 [Abrir o aplicativo](https://sorteador.ggsantos-exe.workers.dev)
 
+### Pelo site
+
+1. Clique em **Área do organizador** na tela de entrada do aplicativo. Cole apenas o valor de `ADMIN_KEY` do seu arquivo privado `.env.online`. A sessão administrativa dura 30 minutos e termina ao sair. O painel não lista resultados.
+2. Use **Adicionar** para criar um acesso próprio com uma senha numérica de seis dígitos. Copie o acesso na hora e entregue-o individualmente. A opção **Nova senha** invalida a senha antiga e as sessões dessa conta, sem apagar desejos ou resultados.
+3. Para quem precisa de ajuda, selecione o acesso de um responsável já cadastrado. O perfil vinculado participa normalmente, sem senha independente. Quem gerencia esses perfis escolhe o nome na tela para editar uma lista ou revelar um resultado de cada vez. Ao trocar de perfil, o resultado anterior é ocultado.
+4. Confira a lista antes de clicar em **Realizar sorteio** e **Confirmar e sortear**. O sorteio fecha o cadastro. Ninguém tira a si mesmo nem forma uma dupla recíproca. Um perfil vinculado não tira seu responsável. O responsável pode tirar um perfil vinculado e dois perfis do mesmo responsável podem tirar um ao outro.
+
+Para testar o painel sem dados reais, rode `node dev.js --painel` e abra http://127.0.0.1:5192/. A chave de teste é `teste-local` e o acesso fictício é Ana com a senha `familia`. Esse modo usa um banco temporário em memória.
+
+### Pelo terminal
+
 Na pasta deste projeto, com o arquivo privado `.env.online` presente, use Node.js 24. Substitua os nomes fictícios pelos participantes reais. Cada comando de inclusão mostra uma senha gerada para aquela pessoa. Entregue-a em particular.
 
 ```sh

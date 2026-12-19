@@ -6,12 +6,16 @@ import '@fontsource/fraunces/latin-600.css'
 import '@fontsource/fraunces/latin-600-italic.css'
 import './style.css'
 import present from './presente.svg'
+import Admin from './Admin.jsx'
 
 const base = import.meta.env.PROD ? (import.meta.env.VITE_API_URL || '') : ''
 const pages = import.meta.env.VITE_PAGES === 'true'
 const appUrl = import.meta.env.VITE_APP_URL
 
 function App() {
+  const [admin,setAdmin] = useState(false)
+  const [owner,setOwner] = useState(null)
+  const [selected,setSelected] = useState(null)
   const [user, setUser] = useState(null)
   const [friend, setFriend] = useState(null)
   const [text, setText] = useState('')
@@ -23,17 +27,20 @@ function App() {
   function clear() {
     sessionStorage.removeItem('token')
     setUser(null)
+    setOwner(null)
+    setSelected(null)
     setFriend(null)
     setText('')
     setSaved(false)
     show(false)
   }
 
-  async function request(path, method = 'GET', data) {
+  async function request(path, method = 'GET', data, id=selected) {
     setBusy(true)
     setError('')
     try {
       const headers = {}
+      if (id !== null) headers['X-Profile'] = String(id)
       if (sessionStorage.token) headers.Authorization = 'Bearer ' + sessionStorage.token
       if (data) headers['Content-Type'] = 'application/json'
       const res = await fetch(base + '/api/' + path, {method, headers, body:JSON.stringify(data)})
@@ -53,11 +60,25 @@ function App() {
       const {token, ...person} = result
       if (token) sessionStorage.token = token
       setUser(person)
+      setOwner(person)
       setText(person.wishes)
       show(false)
     }
   }
   useEffect(() => { if (!pages && sessionStorage.token) enter() }, [])
+
+  async function switchProfile(id) {
+    if (id===selected) return
+    if (text!==user.wishes && !window.confirm('Trocar de perfil e descartar as alterações não salvas?')) return
+    setFriend(null)
+    const person = await request('me','GET',undefined,id)
+    if (person) {
+      setUser(person)
+      setSelected(id)
+      setText(person.wishes)
+      setSaved(false)
+    }
+  }
 
   async function save(event) {
     event.preventDefault()
@@ -79,6 +100,7 @@ function App() {
     }
   }
 
+  if (admin) return <Admin base={base} close={()=>setAdmin(false)}/>
   return <main>
     <section className="cover">
       <div className="brand">
@@ -122,24 +144,33 @@ function App() {
           <summary>Precisa de ajuda para entrar?</summary>
           <p>Peça seu nome de acesso e sua senha a quem organizou o sorteio.</p>
         </details>
+        <button className="back" disabled={busy} onClick={()=>{ setAdmin(true); setError('') }}><LockKeyhole/> Área do organizador</button>
       </> : <>
-        <header><h2>Oi, {user.name}!</h2>
+        <header><h2>Oi, {owner.name}!</h2>
           <button disabled={busy} onClick={async()=>{await request('logout','POST'); clear()}}>Sair <LogOut/></button>
         </header>
+        {owner.children?.length>0 && <>
+          <p>Escolha um perfil para cuidar da lista e revelar o amigo secreto.</p>
+          <nav className="profiles" aria-label="Perfis da família">
+            {[{id:null,name:owner.name},...owner.children].map(p=>
+              <button key={p.id??'self'} disabled={busy} aria-pressed={selected===p.id} onClick={()=>switchProfile(p.id)}>{p.name}</button>
+            )}
+          </nav>
+        </>}
         <section className="result">
           {friend ? <div aria-live="polite">
-            <small>Você tirou</small><h2>{friend.name}</h2>
+            <small>{selected?user.name+' tirou':'Você tirou'}</small><h2>{friend.name}</h2>
             <p>{friend.wishes || 'Ainda não há sugestões de presente. Confira de novo mais tarde.'}</p>
           </div> : <>
-            <h3><Gift/> Meu amigo secreto</h3>
+            <h3><Gift/> {selected?'Amigo secreto de '+user.name:'Meu amigo secreto'}</h3>
             <p>{user.ready?'O sorteio está pronto. Abra em segredo!':'Aguardando a liberação do sorteio.'}</p>
           </>}
           <button disabled={busy} onClick={reveal} className="primary">{friend?<EyeOff/>:<Sparkles/>}{friend?'Ocultar resultado':user.ready?'Revelar amigo secreto':'Verificar sorteio'}</button>
         </section>
         <form onSubmit={save}>
-          <label htmlFor="wishes"><Heart/> Minha lista de desejos</label>
-          <p>Quem tirou você poderá ver as sugestões.</p>
-          <textarea id="wishes" rows="4" maxLength={1000} disabled={busy} placeholder="O que você gostaria de ganhar?" value={text} onChange={e=>{setText(e.target.value); setSaved(false)}}/>
+          <label htmlFor="wishes"><Heart/> {selected?'Lista de desejos de '+user.name:'Minha lista de desejos'}</label>
+          <p>Quem tirou {selected?user.name:'você'} poderá ver as sugestões.</p>
+          <textarea id="wishes" rows="4" maxLength={1000} disabled={busy} placeholder={'O que '+(selected?user.name:'você')+' gostaria de ganhar?'} value={text} onChange={e=>{setText(e.target.value); setSaved(false)}}/>
           <button disabled={busy || text===user.wishes} className="save">{saved && <Check/>}{saved?'Lista salva!':'Salvar lista'}</button>
         </form>
       </>}

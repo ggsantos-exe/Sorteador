@@ -67,3 +67,23 @@ test('autenticação, desejos, sigilo, resultado estável e invalidação de ses
   await call('GET','me',tokens.get('Bia'),null,401)
   db.close()
 })
+
+test('apenas dependentes são impedidos de tirar o responsável e falhas não deixam sorteio parcial', () => {
+  const db = openDB(':memory:')
+  register(db,'Titular')
+  register(db,'Filho',false,undefined,1)
+  register(db,'Filha',false,undefined,1)
+  assert.throws(()=>draw(db),/restrições/)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM people WHERE friend IS NOT NULL').get().n,0)
+  register(db,'Outro')
+  // Com apenas uma outra pessoa, ela deve tirar o titular. O titular precisa tirar um filho.
+  for (let i=0;i<40;i++) {
+    draw(db)
+    const rows = db.prepare('SELECT id,friend FROM people ORDER BY id').all()
+    assert.equal(rows[3].friend,1)
+    assert.ok([2,3].includes(rows[0].friend))
+    assert.ok([2,3].some(id=>[2,3].includes(rows[id-1].friend)))
+    db.exec('UPDATE people SET friend=NULL')
+  }
+  db.close()
+})

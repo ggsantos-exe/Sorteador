@@ -1,5 +1,7 @@
 *
 !package.json
 !server.js
+!api.js
+!sorteio.js
 !familia.js
 !db.js

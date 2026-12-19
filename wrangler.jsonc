@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sorteador",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist" },
+  "durable_objects": {
+    "bindings": [{ "name": "FAMILIA", "class_name": "Familia" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Familia"] }]
+}

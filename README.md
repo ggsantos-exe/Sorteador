@@ -15,7 +15,24 @@ Abra http://127.0.0.1:5190/ e use Ana, Bia, Carlos ou Davi com a senha `familia`
 
 Para testar com dados persistentes, use `pnpm dev` sem a opção de demonstração e abra http://127.0.0.1:5191/. Execute os comandos de cadastro em outro terminal na mesma pasta. O arquivo padrão é `data/familia.sqlite`. Não exponha o servidor de desenvolvimento à internet.
 
-## Organizar a brincadeira
+## Administrar a versão online na Cloudflare
+
+[Abrir o aplicativo](https://sorteador.ggsantos-exe.workers.dev)
+
+Na pasta deste projeto, com o arquivo privado `.env.online` presente, use Node.js 24. Substitua os nomes fictícios pelos participantes reais. Cada comando de inclusão mostra uma senha gerada para aquela pessoa. Entregue-a em particular.
+
+```sh
+node --env-file=.env.online online.js adicionar "Ana Silva"
+node --env-file=.env.online online.js listar
+```
+
+Repita a inclusão para cada participante. Até o sorteio, use `node --env-file=.env.online online.js remover "Ana Silva"` para excluir um cadastro e seus desejos. Confira a lista e só então execute `node --env-file=.env.online online.js sortear` uma vez. Isso encerra o cadastro e fixa os resultados. Para trocar a senha e encerrar as sessões de uma pessoa, execute `node --env-file=.env.online online.js senha "Ana Silva"`.
+
+O arquivo `.env.online` contém APP_URL (origem HTTPS do aplicativo) e ADMIN_KEY (chave de administração). Mantenha uma cópia segura, fora do repositório. A chave corresponde ao segredo ADMIN_KEY no Worker e nunca deve ser enviada à família. Para trocá-la, atualize o segredo com `pnpm exec wrangler secret put ADMIN_KEY` e o arquivo local.
+
+O GitHub Actions publica a entrada do Pages. Para atualizar o aplicativo completo na Cloudflare, use `pnpm build`, `node check-worker.js` e `pnpm exec wrangler deploy` em um terminal autenticado com Wrangler, sem definir VITE_PAGES ou VITE_API_URL. O teste usa dados fictícios em armazenamento local separado. O SQLite do Durable Object persiste entre publicações. Mantenha o nome do Worker, da classe e do objeto para continuar usando o mesmo banco.
+
+## Organizar uma versão local ou em servidor Node
 
 No terminal **do servidor que hospeda a API**, usando o mesmo DB_PATH do serviço, execute um comando por pessoa. Substitua os nomes de exemplo.
 
@@ -34,7 +51,7 @@ Cada inclusão exibe uma senha aleatória uma única vez. Entregue o nome e a se
 - Cada pessoa toca em **Revelar amigo secreto** para descobrir quem tirou. Para atualizar os desejos recebidos, oculte e revele novamente. As sugestões podem ser editadas a qualquer momento. Em aparelhos compartilhados, use **Sair**.
 - Para uma nova edição, configure outro arquivo DB_PATH e reinicie o serviço. Guarde cópias privadas do banco e nunca inclua dados ou senhas no Git.
 
-## Publicar
+## Alternativa de hospedagem com Node e Docker
 
 1. Hospede a API em um servidor com HTTPS, disco persistente e acesso ao terminal. Use apenas uma instância. O servidor usa somente módulos internos do Node. Inicie com `node server.js` ou use o Dockerfile incluído. Configure as variáveis abaixo.
 
